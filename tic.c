@@ -5,7 +5,8 @@ int checkBoardWin(char arr[rows][columns], char val);
 void displayBoard(char arr[rows][columns]);
 int isDuplicate(char arr[rows][columns], int pos, char val);
 int positionToRow(int pos);
-void main(){
+int readPosition(char val);
+int main(){
     char board[rows][columns];
     int i, j;
 	for(i = 0; i < rows; i++)//fills array with spaces
@@ -19,8 +20,11 @@ void main(){
             val = 'O';
         printf("\nCurrent Standings:\n\n");
         displayBoard(board);
-        printf("\nCurrent Player: X\n\tEnter Position: ");
-        scanf("%d", &pos);
+        pos = readPosition(val);
+        if(pos == -1){ //input closed (EOF)
+            printf("\n\nNo more input, exiting.\n");
+            return 0;
+        }
         if(!isDuplicate(board, pos, 'O') && !isDuplicate(board, pos, 'X'))
             board[positionToRow(pos)][pos - positionToRow(pos) * 3 - 1] = val;
         else
@@ -31,6 +35,7 @@ void main(){
 	printf("\nFinal Board:\n\n");
 	displayBoard(board);
 	printf("\n\nThanks for using the game.\n");
+    return 0;
 }
 int checkBoardWin(char arr[rows][columns], char val){
     int i, j;
@@ -65,7 +70,7 @@ int checkBoardWin(char arr[rows][columns], char val){
                 break;
             }
     if(tie){
-        printf("\n\n\t****ISSA TIE, Y'ALL BOTH LOSERS****\n", val);
+        printf("\n\n\t****ISSA TIE, Y'ALL BOTH LOSERS****\n");
         return 1;
     }
 	return 0;
@@ -95,4 +100,27 @@ int positionToRow(int pos){
         return 2;
     else
         return 0;
+}
+
+/* Prompts for a board position (1-9). Re-prompts on non-numeric or
+   out-of-range input, discarding the rest of the line so bad input cannot
+   loop forever. Returns -1 on EOF. */
+int readPosition(char val){
+    int pos;
+    for(;;){
+        printf("\nCurrent Player: %c\n\tEnter Position (1-9): ", val);
+        int rc = scanf("%d", &pos);
+        if(rc == EOF)
+            return -1;
+        if(rc == 1 && 1 <= pos && pos <= 9){
+            int c;
+            while((c = getchar()) != '\n' && c != EOF)
+                ; //discard anything after the number
+            return pos;
+        }
+        int c;
+        while((c = getchar()) != '\n' && c != EOF)
+            ; //clear the bad input
+        printf("\n\tPlease enter a number from 1 to 9.\n");
+    }
 }
